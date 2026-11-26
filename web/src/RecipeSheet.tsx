@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { minutesLabel, PLAN_URL, type Dish } from "./data"
 import { clock, findDurations } from "./durations"
 import { darkCss } from "./theme"
+import { decodeEntities, parseServings, scaleIngredient } from "./portions"
 
 /*
  * Rezeptansicht über dem Dashboard: Übersicht (Zutaten zum Abhaken + alle Schritte)
@@ -69,6 +70,12 @@ const CSS = `
 .rs-nav .rs-btn{padding:18px 30px;font-size:20px}
 .rs-cook .rs-chip{font-size:19px;padding:11px 20px}
 .rs-side{overflow:auto}
+.rs-meta span.rs-por{display:inline-flex;align-items:center;gap:4px;padding:2px 4px}
+.rs-por button{appearance:none;border:0;font:inherit;cursor:pointer;width:30px;height:30px;border-radius:50%;background:rgba(43,38,34,.08);color:inherit;font-size:18px;font-weight:700;line-height:1;display:grid;place-items:center}
+.rs-por button:disabled{opacity:.3;cursor:default}
+.rs-por b{min-width:92px;text-align:center;font-weight:600}
+.rs-por.changed b{color:#c0612f}
+.rs-note{margin:0 0 8px;font-size:14px;line-height:1.35;color:#8a8178}
 ` + darkCss(`
 .rs{background:#1f1915;color:#f1e6d8}
 .rs-day,.rs-h,.rs-stepno{color:#a8998a}
@@ -89,6 +96,8 @@ const CSS = `
 .rs-chip{background:#f6a37c26;color:#f3b08c}
 .rs-tip{background:#3a2f1f;color:#f1e2c4}
 .rs-progress{background:rgba(255,236,214,.1)}
+.rs-por button{background:rgba(255,236,214,.1)}
+.rs-por.changed b{color:#f3b08c}
 `)
 
 const ICON = {
@@ -140,7 +149,10 @@ export function RecipeSheet({ dish, dayLabel, enterFrom, canPrev, canNext, onSwi
   const audio = useRef<AudioContext | null>(null)
   const nextId = useRef(1)
   const swipe = useRef<{ x: number; y: number } | null>(null)
-  const steps = dish.steps ?? []
+  const baseServings = parseServings(dish.servings)
+  const [portions, setPortions] = useState(baseServings ?? 0)
+  const factor = baseServings ? portions / baseServings : 1
+  const steps = (dish.steps ?? []).map(decodeEntities)
   const ingredients = dish.ingredients ?? []
   const n = steps.length
 
@@ -200,13 +212,16 @@ export function RecipeSheet({ dish, dayLabel, enterFrom, canPrev, canNext, onSwi
   }
 
   const ingredientList = (
+    <>
+    {factor !== 1 ? <p className="rs-note">Umgerechnet auf {portions}. Mengen in der Zubereitung gelten weiter für {baseServings} Portionen.</p> : null}
     <ul className="rs-ing">
       {ingredients.map((x, i) => (
         <li key={i} className={checked[i] ? "on" : ""} onClick={() => setChecked((c) => ({ ...c, [i]: !c[i] }))}>
-          <span className="rs-box" />{x}
+          <span className="rs-box" />{scaleIngredient(x, factor)}
         </li>
       ))}
     </ul>
+    </>
   )
 
   const time = minutesLabel(dish.totalMinutes)
@@ -225,7 +240,13 @@ export function RecipeSheet({ dish, dayLabel, enterFrom, canPrev, canNext, onSwi
           <h2>{dish.name}</h2>
           <div className="rs-meta">
             {time ? <span>{time}</span> : null}
-            {dish.servings ? <span>{dish.servings} Portionen</span> : null}
+            {baseServings ? (
+              <span className={"rs-por" + (portions !== baseServings ? " changed" : "")}>
+                <button type="button" aria-label="Eine Portion weniger" disabled={portions <= 1} onClick={() => setPortions((p) => Math.max(1, p - 1))}>−</button>
+                <b>{portions} {portions === 1 ? "Portion" : "Portionen"}</b>
+                <button type="button" aria-label="Eine Portion mehr" disabled={portions >= 16} onClick={() => setPortions((p) => Math.min(16, p + 1))}>+</button>
+              </span>
+            ) : dish.servings ? <span>{dish.servings}</span> : null}
             {dish.cook ? <span>Kocht: {dish.cook}</span> : null}
           </div>
         </div>
