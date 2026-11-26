@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { berlinToday, demoPlan, fetchPlan, isCacheUsable, readCache, writeCache, type Plan } from "./data"
+import { restoreScreenSettings } from "./fully"
 import { Ruhe } from "./Ruhe"
 import { WochenplanOrbit } from "./WochenplanOrbit"
 
@@ -9,6 +10,9 @@ const DEMO = params.has("demo")
 // ?view=ruhe: Ruhe-Ansicht (Uhr, Essen, Wetter, Müll) als Bildschirmschoner in Fully Kiosk
 const VIEW = params.get("view")
 const KEY_STORE = "wochenplan-key"
+
+// Falls die Seite im Kochmodus abgestürzt ist: Bildschirmschoner-Zeiten in Fully zurückstellen.
+if (VIEW !== "ruhe") restoreScreenSettings()
 
 /**
  * Schlüssel aus der Adresse übernehmen und merken, damit die installierte App

@@ -10,6 +10,7 @@ Zeigt den gemeinsamen Wochenplan der Kochbuch-Seite (bunkyo-kochbuch.vercel.app)
 - Abends (ab 18 Uhr), wenn das heutige Gericht im rollierenden Plan schon gelöscht ist, wird „Morgen“ zum großen Gericht.
 - Die Farbe des Bogens richtet sich nach der Ernährungsform: Fleisch korall, vegetarisch grün, vegan mint, Fisch blau.
 - Tipp auf das Gericht (Teller, Titel oder „Rezept öffnen“) öffnet die Rezeptansicht mit Zutaten zum Abhaken, allen Schritten und dem Tipp.
+- Im Kochmodus bleibt der Bildschirm an und hell: Die Seite stellt in Fully Kiosk Bildschirmschoner und Bildschirm-aus auf „nie“ und beim Verlassen zurück (braucht Fully PLUS mit „JavaScript-Schnittstelle aktivieren“).
 - Portionen: In der Rezeptansicht lassen sich die Portionen mit − und + ändern (1–16). Die Zutatenmengen werden umgerechnet (Brüche wie ½ unter 10, g/ml als Dezimalzahl). Mengen im Text der Zubereitungsschritte bleiben unverändert, darauf weist ein Hinweis hin.
 - Kochmodus: ein Schritt pro Bildschirm in großer Schrift. Weiter und zurück per Taste oder Wischen, die Zutaten lassen sich seitlich einblenden. Zeitangaben im Schritt („10 Minuten“) werden zu Timer-Knöpfen mit Countdown, Ton und Vibration.
 - In der Rezeptansicht wechselt Wischen zum Rezept des nächsten bzw. vorigen Tages. Hat der Tag kein Rezept, schließt sich die Ansicht und das Dashboard zeigt den Tag. Im Kochmodus blättert Wischen die Schritte.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { minutesLabel, PLAN_URL, type Dish } from "./data"
 import { clock, findDurations } from "./durations"
 import { darkCss } from "./theme"
+import { keepScreenAwake } from "./fully"
 import { decodeEntities, parseServings, scaleIngredient } from "./portions"
 
 /*
@@ -172,6 +173,9 @@ export function RecipeSheet({ dish, dayLabel, enterFrom, canPrev, canNext, onSwi
   }, [timers.length])
 
   useEffect(() => () => { audio.current?.close().catch(() => {}) }, [])
+
+  // Im Kochmodus bleibt der Bildschirm an und hell (Fully Kiosk), beim Verlassen wird zurückgestellt.
+  useEffect(() => (mode === "cook" ? keepScreenAwake() : undefined), [mode])
 
   const startTimer = (seconds: number, label: string) => {
     try {
