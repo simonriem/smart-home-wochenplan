@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { naechsteAbholungen, wannLabel, type Termin } from "./muell"
+import { naechsteAbholungen, tageLabel, wannLabel, type Termin } from "./muell"
 
 const DATA: Termin[] = [
   { date: "2026-11-19", type: "rest", rhythm: "2x wöchentlich" },
@@ -35,5 +35,10 @@ describe("muell", () => {
     expect(wannLabel({ type: "bio", date: "2026-11-20", inDays: 0 })).toBe("Heute")
     expect(wannLabel({ type: "bio", date: "2026-11-21", inDays: 1 })).toBe("Morgen")
     expect(wannLabel({ type: "bio", date: "2026-11-25", inDays: 6 })).toBe("Mi, 25.11.")
+  })
+  it("schreibt die Resttage aus", () => {
+    expect(tageLabel({ type: "bio", date: "2026-11-20", inDays: 0 })).toBe("heute")
+    expect(tageLabel({ type: "bio", date: "2026-11-20", inDays: 1 })).toBe("morgen")
+    expect(tageLabel({ type: "bio", date: "2026-11-20", inDays: 5 })).toBe("in 5 Tagen")
   })
 })

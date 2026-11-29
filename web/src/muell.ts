@@ -68,3 +68,10 @@ export function wannLabel(a: Abholung): string {
   const d = new Date(a.date + "T12:00:00Z")
   return `${WD[d.getUTCDay()]}, ${d.getUTCDate()}.${d.getUTCMonth() + 1}.`
 }
+
+/** "heute", "morgen", "in 3 Tagen" */
+export function tageLabel(a: Abholung): string {
+  if (a.inDays === 0) return "heute"
+  if (a.inDays === 1) return "morgen"
+  return `in ${a.inDays} Tagen`
+}

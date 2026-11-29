@@ -70,9 +70,12 @@ export function darkCss(rules: string): string {
 }
 
 function readChoice(): ThemeChoice {
-  const fromUrl = parseTheme(new URLSearchParams(location.search).get("theme"))
+  const q = new URLSearchParams(location.search)
+  const fromUrl = parseTheme(q.get("theme"))
+  // Eingebettete Müll-Karte (?view=muell) merkt sich ihr Theme nicht – sonst stellt sie den Bildschirmschoner mit um
+  const remember = q.get("view") !== "muell"
   try {
-    if (fromUrl) localStorage.setItem(THEME_STORE, fromUrl)
+    if (fromUrl && remember) localStorage.setItem(THEME_STORE, fromUrl)
     return fromUrl ?? parseTheme(localStorage.getItem(THEME_STORE)) ?? "sonne"
   } catch {
     return fromUrl ?? "sonne"
