@@ -17,8 +17,8 @@ html,body,#root{background:transparent!important;margin:0;height:100%}
   box-shadow:0 14px 34px -24px rgba(60,40,20,.35)}
 .mk-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .mk-alert{margin:4px 0 8px;padding:9px 14px;border-radius:14px;background:#2b2622;color:#f4efe8;font-size:15px;font-weight:600}
-.mk-bins{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;justify-content:space-around}
-.mk-bins li{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}
+.mk-bins{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.mk-bins li{display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);font-size:18px}
 .mk-bins li:last-child{border-bottom:0}
 .mk-bin{flex:none;width:17px;height:21px;border-radius:3px 3px 5px 5px;position:relative}
 .mk-bin::before{content:"";position:absolute;left:-2px;right:-2px;top:-4px;height:3px;border-radius:2px;background:inherit}
