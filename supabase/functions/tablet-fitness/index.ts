@@ -12,7 +12,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 const TTL_MS = 60_000;
-const GILDENBUCH_ANZAHL = 12;
+const GILDENBUCH_ANZAHL = 25;
 const PERSONEN = (Deno.env.get("FITNESS_PERSONEN") ?? "Simon,Jasmin").split(",").map((s) => s.trim());
 
 let cache: { at: number; body: string } | null = null;
