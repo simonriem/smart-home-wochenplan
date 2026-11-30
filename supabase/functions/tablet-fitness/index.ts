@@ -1,7 +1,7 @@
 // Edge Function "tablet-fitness" – läuft im Supabase-Projekt „Saetze und Schaetze“.
 // Liefert der Tablet-Ansicht (/tablet in Sätze & Schätze) den Stand mehrerer Personen, NUR LESEND:
 // alles in einer READ-ONLY-Transaktion. Die Werte kommen unverändert aus den Funktionen der App
-// (get_hero_state, get_week_progress, get_dungeons, get_raid, get_start_training, get_season),
+// (get_hero_state, get_week_progress, get_dungeons, get_raid, get_start_training, get_season, get_guild),
 // aufgerufen „als“ die jeweilige Person – die Seite nutzt dieselben Umwandlungen wie die App.
 // Quelle im Repo smart-home-wochenplan (supabase/functions/tablet-fitness).
 import postgres from "npm:postgres@3.4.5";
@@ -12,6 +12,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 const TTL_MS = 60_000;
+const GILDENBUCH_ANZAHL = 12;
 const PERSONEN = (Deno.env.get("FITNESS_PERSONEN") ?? "Simon,Jasmin").split(",").map((s) => s.trim());
 
 let cache: { at: number; body: string } | null = null;
@@ -55,9 +56,23 @@ async function lade(): Promise<J> {
         letztes_training_name: lt?.name ?? null,
       });
     }
+    // Gildenbuch (wie in der App, aus Sicht der ersten Person): neueste Einträge + Mitglieder für die Porträts.
+    let gilde: J | null = null;
+    if (leute.length) {
+      const claims = JSON.stringify({ sub: leute[0].id, role: "authenticated" });
+      await tx`select set_config('request.jwt.claims', ${claims}, true)`;
+      const [g] = await tx<{ g: J }[]>`select get_guild() g`;
+      const buch = ((g?.g?.buch as J[]) ?? []).slice(0, GILDENBUCH_ANZAHL);
+      const ids = [...new Set(buch.map((e) => e.user_id as string))];
+      const teile = ids.length ? await tx<{ user_id: string; item_key: string }[]>`
+        select user_id, item_key from equipped where user_id = any(${ids}::uuid[]) and item_key is not null` : [];
+      const angelegt: Record<string, string[]> = {};
+      for (const z of teile) (angelegt[z.user_id] ??= []).push(z.item_key);
+      gilde = { mitglieder: g?.g?.mitglieder ?? [], buch, angelegt };
+    }
     const [heute] = await tx<{ h: string }[]>`select heute_berlin()::text h`;
     await tx`select set_config('request.jwt.claims', '', true)`;
-    return { heute: heute.h, personen, stand: new Date().toISOString() };
+    return { heute: heute.h, personen, gilde, stand: new Date().toISOString() };
   });
 }
 
